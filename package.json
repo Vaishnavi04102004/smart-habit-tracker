@@ -1,0 +1,20 @@
+{
+  "name": "smart-habit-tracker",
+  "version": "1.0.0",
+  "description": "Smart Habit Tracker with Progress Analytics - Full-stack web application using HTML, CSS, JavaScript, Node.js/Express, and MySQL",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "db:init": "node server/initDb.js",
+    "db:seed": "node server/seedDb.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "chart.js": "^4.4.7",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mysql2": "^3.12.0"
+  }
+}

@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadence — Smart Habit Tracker with Progress Analytics</title>
+  <meta name="description" content="Build lasting habits, track daily routines, receive smart reminders, and analyze your consistency with visual progress analytics." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F766E'/%3E%3Cpath d='M9 17l5 5 9-11' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <!-- ================= LOADING SCREEN ================= -->
+  <div id="boot-loader" class="boot-loader" aria-live="polite">
+    <div class="boot-spinner"></div>
+    <span class="boot-text">Loading Cadence…</span>
+  </div>
+
+  <!-- ================= AUTH VIEW (LOGIN / REGISTER) ================= -->
+  <section id="auth-view" class="auth-view hidden" aria-label="Authentication">
+    <div class="auth-visual">
+      <img src="/assets/auth-hero.jpg" alt="Calm morning sunlight over a linen habit journal and glass water carafe" class="auth-hero-img" />
+      <div class="auth-visual-scrim"></div>
+      <div class="auth-visual-content">
+        <div class="brand-lockup brand-lockup-light">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12.5l4.2 4.2L19 7" />
+            </svg>
+          </div>
+          <span class="brand-name">Cadence</span>
+        </div>
+        <div class="auth-quote-block">
+          <h2>Small routines, compounded daily.</h2>
+          <p>Track daily, weekly, and monthly habits with calm precision, timely reminders, and clear progress analytics stored securely in MySQL.</p>
+          <div class="auth-feature-row">
+            <span>Streaks &amp; Heatmap</span>
+            <span>Smart Reminders</span>
+            <span>Visual Reports</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-mobile-brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12.5l4.2 4.2L19 7" />
+            </svg>
+          </div>
+          <span class="brand-name">Cadence</span>
+        </div>
+
+        <div class="auth-header">
+          <h1 id="auth-title">Welcome back</h1>
+          <p id="auth-subtitle">Sign in to review your habits and keep your streaks alive.</p>
+        </div>
+
+        <div class="segmented-control" role="tablist" aria-label="Account mode">
+          <button type="button" id="tab-login" class="seg-btn active" role="tab" aria-selected="true">Sign In</button>
+          <button type="button" id="tab-register" class="seg-btn" role="tab" aria-selected="false">Create Account</button>
+        </div>
+
+        <div id="auth-error" class="form-alert error hidden" role="alert"></div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form" novalidate>
+          <div class="field">
+            <label for="login-email">Email address</label>
+            <input type="email" id="login-email" name="email" placeholder="you@example.com" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" name="password" placeholder="Enter your password" autocomplete="current-password" required />
+          </div>
+          <button type="submit" id="login-submit" class="btn btn-primary btn-block">Sign In</button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="auth-form hidden" novalidate>
+          <div class="field">
+            <label for="reg-name">Full name</label>
+            <input type="text" id="reg-name" name="fullName" placeholder="Alex Morgan" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="reg-email">Email address</label>
+            <input type="email" id="reg-email" name="email" placeholder="you@example.com" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="reg-password">Password</label>
+            <input type="password" id="reg-password" name="password" placeholder="At least 6 characters" autocomplete="new-password" required />
+          </div>
+          <button type="submit" id="reg-submit" class="btn btn-primary btn-block">Create Account</button>
+        </form>
+
+        <div class="auth-divider"><span>Or explore instantly</span></div>
+
+        <button type="button" id="demo-login-btn" class="btn btn-secondary btn-block">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          Try Demo Account (alex@cadence.app)
+        </button>
+        <p class="auth-hint">Pre-loaded with 60 days of realistic habit data, streaks, and analytics.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MAIN APPLICATION SHELL ================= -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Sidebar Backdrop (mobile) -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-top">
+        <a href="#dashboard" class="brand-lockup" data-nav="dashboard">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12.5l4.2 4.2L19 7" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">Cadence</span>
+            <span class="brand-sub">Habit Tracker</span>
+          </div>
+        </a>
+        <button type="button" id="sidebar-close-btn" class="icon-btn mobile-only" aria-label="Close navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="nav-list">
+        <span class="nav-section-label">Workspace</span>
+        <button type="button" class="nav-item active" data-nav="dashboard" id="nav-dashboard">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="habits" id="nav-habits">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>My Habits</span>
+          <span class="nav-badge" id="sidebar-pending-badge">0</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="analytics" id="nav-analytics">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Analytics</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="reminders" id="nav-reminders">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span>Reminders</span>
+        </button>
+
+        <span class="nav-section-label">Preferences</span>
+        <button type="button" class="nav-item" data-nav="settings" id="nav-settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="daily-goal-mini">
+          <div class="goal-mini-head">
+            <span>Daily goal</span>
+            <strong id="sidebar-goal-pct">0%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="sidebar-goal-bar" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="user-card">
+          <div class="avatar" id="user-avatar">AM</div>
+          <div class="user-meta">
+            <div class="user-name" id="user-name-label">User</div>
+            <div class="user-email" id="user-email-label">email@example.com</div>
+          </div>
+          <button type="button" id="logout-btn" class="icon-btn" title="Sign out" aria-label="Sign out">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrap">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="menu-open-btn" class="icon-btn mobile-only" aria-label="Open navigation menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div>
+            <h1 id="page-title" class="page-title">Dashboard</h1>
+            <p id="page-subtitle" class="page-subtitle">Sunday, December 20, 2026</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button type="button" id="theme-toggle-btn" class="icon-btn" title="Toggle theme" aria-label="Toggle light or dark theme">
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="icon-sun hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </button>
+
+          <div class="notif-wrap">
+            <button type="button" id="notif-bell-btn" class="icon-btn notif-btn" title="Pending habit reminders" aria-label="Open notifications" aria-expanded="false">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span id="notif-dot" class="notif-badge hidden">0</span>
+            </button>
+            <div id="notif-popover" class="notif-popover hidden" role="dialog" aria-label="Pending habits">
+              <div class="popover-head">
+                <strong>Pending Habits</strong>
+                <button type="button" id="popover-view-all" class="link-btn">View all</button>
+              </div>
+              <div id="notif-popover-list" class="popover-list"></div>
+            </div>
+          </div>
+
+          <button type="button" id="new-habit-btn" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>New Habit</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <main class="content">
+        <!-- ========== VIEW 1: DASHBOARD ========== -->
+        <section id="view-dashboard" class="view active" aria-label="Dashboard overview">
+          <!-- KPI Metrics Row -->
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Total Habits</span>
+                <span class="kpi-icon tone-neutral" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value" id="kpi-total">0</div>
+              <div class="kpi-meta" id="kpi-total-meta">Active routines</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Completed Today</span>
+                <span class="kpi-icon tone-emerald" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value" id="kpi-completed">0</div>
+              <div class="kpi-meta" id="kpi-completed-meta">0% completion rate</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Pending Today</span>
+                <span class="kpi-icon tone-amber" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value" id="kpi-pending">0</div>
+              <div class="kpi-meta" id="kpi-pending-meta">Remaining check-ins</div>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-head">
+                <span class="kpi-label">Best Streak</span>
+                <span class="kpi-icon tone-slate" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c.5 3.5 3 5.5 4.5 7.5A6 6 0 1 1 7 14c0-2.5 1.5-4.5 3-6-.5 2 1 3 1 3s2-2.5 1-9z"/></svg>
+                </span>
+              </div>
+              <div class="kpi-value"><span id="kpi-streak">0</span><small class="kpi-unit">days</small></div>
+              <div class="kpi-meta" id="kpi-streak-meta">Longest ever: 0</div>
+            </article>
+          </div>
+
+          <!-- Primary Split: Today's Checklist + Momentum Card -->
+          <div class="dash-grid-top">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Today's Check-in</h2>
+                  <p class="card-desc">Mark habits done as you move through your day</p>
+                </div>
+                <div class="filter-pills" id="dash-filter-pills">
+                  <button type="button" class="pill active" data-filter="all">All</button>
+                  <button type="button" class="pill" data-filter="pending">Pending</button>
+                  <button type="button" class="pill" data-filter="completed">Done</button>
+                </div>
+              </div>
+              <div id="dash-habit-list" class="habit-checklist"></div>
+            </article>
+
+            <article class="card score-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Productivity Score</h2>
+                  <p class="card-desc">30-day average consistency</p>
+                </div>
+                <button type="button" class="link-btn" data-nav="analytics">Full report</button>
+              </div>
+              <div class="score-ring-wrap">
+                <svg class="score-ring" viewBox="0 0 120 120" aria-hidden="true">
+                  <circle class="ring-bg" cx="60" cy="60" r="50" />
+                  <circle class="ring-fg" id="score-ring-arc" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+                </svg>
+                <div class="score-center">
+                  <strong id="score-ring-value">0%</strong>
+                  <span>Consistency</span>
+                </div>
+              </div>
+              <div class="mini-chart-wrap">
+                <canvas id="dash-mini-chart" aria-label="14-day completion trend chart"></canvas>
+              </div>
+              <div class="score-footer-stats">
+                <div>
+                  <span class="mini-label">Total Check-ins</span>
+                  <strong id="score-total-logs">0</strong>
+                </div>
+                <div>
+                  <span class="mini-label">Daily Target</span>
+                  <strong id="score-target-goal">80%</strong>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Secondary Split: Calendar Heatmap + Day Inspector -->
+          <div class="dash-grid-bottom">
+            <article class="card calendar-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Activity Calendar</h2>
+                  <p class="card-desc">Click any date to inspect completed and pending habits</p>
+                </div>
+                <div class="month-nav">
+                  <button type="button" id="cal-prev-btn" class="icon-btn" aria-label="Previous month">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                  </button>
+                  <strong id="cal-month-label" class="month-label">December 2026</strong>
+                  <button type="button" id="cal-next-btn" class="icon-btn" aria-label="Next month">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="cal-weekdays">
+                <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+              </div>
+              <div id="calendar-grid" class="calendar-grid" role="grid"></div>
+              <div class="cal-legend">
+                <span>Less</span>
+                <span class="leg-box lv-0"></span>
+                <span class="leg-box lv-1"></span>
+                <span class="leg-box lv-2"></span>
+                <span class="leg-box lv-3"></span>
+                <span class="leg-box lv-4"></span>
+                <span>More</span>
+              </div>
+            </article>
+
+            <article class="card day-detail-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title" id="day-detail-title">Selected Day</h2>
+                  <p class="card-desc" id="day-detail-subtitle">Habit activity snapshot</p>
+                </div>
+              </div>
+              <div id="day-detail-list" class="day-detail-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ========== VIEW 2: MY HABITS ========== -->
+        <section id="view-habits" class="view hidden" aria-label="Manage habits">
+          <div class="toolbar card">
+            <div class="toolbar-tabs" role="tablist" aria-label="Habits view mode">
+              <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-habittab="list">All Habits</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-habittab="weekly">Weekly Tracker</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-habittab="history">Completion History</button>
+            </div>
+            <div class="toolbar-controls" id="habits-filter-controls">
+              <div class="search-box">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="habit-search-input" placeholder="Search habits…" aria-label="Search habits" />
+              </div>
+              <select id="habit-freq-filter" aria-label="Filter by frequency">
+                <option value="all">All Frequencies</option>
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+              </select>
+              <select id="habit-cat-filter" aria-label="Filter by category">
+                <option value="all">All Categories</option>
+                <option value="Health">Health</option>
+                <option value="Fitness">Fitness</option>
+                <option value="Mindfulness">Mindfulness</option>
+                <option value="Learning">Learning</option>
+                <option value="Productivity">Productivity</option>
+                <option value="Finance">Finance</option>
+                <option value="Personal">Personal</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Subtab: All Habits Grid -->
+          <div id="habittab-list" class="subtab active">
+            <div id="habits-cards-grid" class="habits-grid"></div>
+          </div>
+
+          <!-- Subtab: Weekly Matrix Tracker -->
+          <div id="habittab-weekly" class="subtab hidden">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Weekly Activity Grid</h2>
+                  <p class="card-desc">Click any day cell to toggle completion directly in MySQL</p>
+                </div>
+                <div class="month-nav">
+                  <button type="button" id="week-prev-btn" class="icon-btn" aria-label="Previous week">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+                  </button>
+                  <strong id="week-range-label" class="month-label">This Week</strong>
+                  <button type="button" id="week-next-btn" class="icon-btn" aria-label="Next week">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table class="weekly-table" id="weekly-matrix-table"></table>
+              </div>
+            </article>
+          </div>
+
+          <!-- Subtab: Completion History -->
+          <div id="habittab-history" class="subtab hidden">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Completion History</h2>
+                  <p class="card-desc">Chronological log of completed habit sessions</p>
+                </div>
+                <button type="button" id="export-csv-btn-habits" class="btn btn-secondary btn-sm">Export CSV</button>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Habit</th>
+                      <th>Category</th>
+                      <th>Frequency</th>
+                      <th>Note</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="history-table-body"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ========== VIEW 3: ANALYTICS ========== -->
+        <section id="view-analytics" class="view hidden" aria-label="Progress analytics">
+          <div class="analytics-topbar">
+            <div class="segmented-control compact">
+              <button type="button" class="seg-btn" data-range="14">14 Days</button>
+              <button type="button" class="seg-btn active" data-range="30">30 Days</button>
+            </div>
+            <button type="button" id="export-csv-btn" class="btn btn-secondary btn-sm">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download Report (CSV)
+            </button>
+          </div>
+
+          <div class="charts-grid-2">
+            <article class="card chart-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Daily Completion Trend</h2>
+                  <p class="card-desc">Percentage of daily habits completed each day</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-daily-trend" aria-label="Daily completion trend line chart"></canvas>
+              </div>
+            </article>
+
+            <article class="card chart-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Weekly Consistency</h2>
+                  <p class="card-desc">Completion rate across the last 8 weeks</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-weekly-bar" aria-label="Weekly completion bar chart"></canvas>
+              </div>
+            </article>
+
+            <article class="card chart-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Monthly Activity Volume</h2>
+                  <p class="card-desc">Total habit check-ins over the past 6 months</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-monthly-bar" aria-label="Monthly completions bar chart"></canvas>
+              </div>
+            </article>
+
+            <article class="card chart-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Category Breakdown</h2>
+                  <p class="card-desc">Distribution of completed sessions by focus area</p>
+                </div>
+              </div>
+              <div class="chart-box chart-box-donut">
+                <canvas id="chart-category-donut" aria-label="Category breakdown doughnut chart"></canvas>
+              </div>
+            </article>
+          </div>
+
+          <div class="analytics-bottom-grid">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Habit Completion &amp; Streaks</h2>
+                  <p class="card-desc">Performance bars with current and longest streak tracking</p>
+                </div>
+              </div>
+              <div id="analytics-habit-bars" class="habit-bars-list"></div>
+            </article>
+
+            <article class="card chart-card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Strongest Days of Week</h2>
+                  <p class="card-desc">Average completion rate by weekday</p>
+                </div>
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-weekday-radar" aria-label="Weekday consistency chart"></canvas>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ========== VIEW 4: REMINDERS ========== -->
+        <section id="view-reminders" class="view hidden" aria-label="Reminder notifications">
+          <div class="reminders-banner card">
+            <div>
+              <h2>Stay on rhythm with timely reminders</h2>
+              <p>Enable desktop notifications or keep in-app alerts active for every scheduled habit.</p>
+            </div>
+            <div class="banner-actions">
+              <button type="button" id="request-notif-perm-btn" class="btn btn-primary btn-sm">Enable Browser Alerts</button>
+              <button type="button" id="test-reminder-btn" class="btn btn-secondary btn-sm">Preview Notification</button>
+            </div>
+          </div>
+
+          <div class="reminders-grid">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Pending Reminders Today</h2>
+                  <p class="card-desc">Actionable alerts for habits not yet completed</p>
+                </div>
+              </div>
+              <div id="reminders-pending-list" class="reminders-list"></div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">All Reminder Schedules</h2>
+                  <p class="card-desc">Toggle or customize reminder times per habit</p>
+                </div>
+              </div>
+              <div id="reminders-schedule-list" class="reminders-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ========== VIEW 5: SETTINGS ========== -->
+        <section id="view-settings" class="view hidden" aria-label="Account and app settings">
+          <div class="settings-grid">
+            <article class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Profile &amp; Preferences</h2>
+                  <p class="card-desc">Update your account details and daily consistency goal</p>
+                </div>
+              </div>
+              <form id="profile-form" class="settings-form" novalidate>
+                <div class="field">
+                  <label for="set-name">Full name</label>
+                  <input type="text" id="set-name" required />
+                </div>
+                <div class="field">
+                  <label for="set-email">Email address</label>
+                  <input type="email" id="set-email" required />
+                </div>
+                <div class="field">
+                  <label for="set-goal">Daily completion goal (<span id="set-goal-val">80</span>%)</label>
+                  <input type="range" id="set-goal" min="10" max="100" step="5" value="80" class="range-input" />
+                </div>
+                <div class="toggle-row">
+                  <div>
+                    <strong>Reminder notifications</strong>
+                    <span>Show in-app toast alerts for pending habits</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="set-notifs" checked />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+                <div class="toggle-row">
+                  <div>
+                    <strong>Dark appearance</strong>
+                    <span>Switch between warm light and charcoal dark theme</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="set-dark-theme" />
+                    <span class="slider"></span>
+                  </label>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Preferences</button>
+              </form>
+            </article>
+
+            <div class="settings-side-stack">
+              <article class="card">
+                <div class="card-head">
+                  <div>
+                    <h2 class="card-title">Change Password</h2>
+                    <p class="card-desc">Keep your account protected with a strong password</p>
+                  </div>
+                </div>
+                <form id="password-form" class="settings-form" novalidate>
+                  <div class="field">
+                    <label for="pw-current">Current password</label>
+                    <input type="password" id="pw-current" required />
+                  </div>
+                  <div class="field">
+                    <label for="pw-new">New password</label>
+                    <input type="password" id="pw-new" placeholder="Minimum 6 characters" required />
+                  </div>
+                  <button type="submit" class="btn btn-secondary">Update Password</button>
+                </form>
+              </article>
+
+              <article class="card">
+                <div class="card-head">
+                  <div>
+                    <h2 class="card-title">Data &amp; Reports</h2>
+                    <p class="card-desc">Export your MySQL habit log or load sample routines</p>
+                  </div>
+                </div>
+                <div class="data-actions">
+                  <button type="button" id="settings-export-btn" class="btn btn-secondary btn-block">Export Habit History (CSV)</button>
+                  <button type="button" id="settings-load-demo-btn" class="btn btn-ghost btn-block">Load Sample Demo Habits</button>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile quick navigation">
+      <button type="button" class="mb-item active" data-nav="dashboard">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Home</span>
+      </button>
+      <button type="button" class="mb-item" data-nav="habits">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>Habits</span>
+      </button>
+      <button type="button" class="mb-item" data-nav="analytics">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Analytics</span>
+      </button>
+      <button type="button" class="mb-item" data-nav="reminders">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>Alerts</span>
+      </button>
+      <button type="button" class="mb-item" data-nav="settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4l1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4l1.4-1.4"/></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ================= CREATE / EDIT HABIT MODAL ================= -->
+  <div id="habit-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="habit-modal-title">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="habit-modal-title">Create New Habit</h2>
+        <button type="button" id="habit-modal-close" class="icon-btn" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="habit-form" class="modal-form" novalidate>
+        <input type="hidden" id="habit-id" />
+        <div class="field">
+          <label for="habit-name">Habit name *</label>
+          <input type="text" id="habit-name" placeholder="e.g., Morning walk, Read 20 pages" maxlength="140" required />
+        </div>
+        <div class="field">
+          <label for="habit-desc">Description</label>
+          <textarea id="habit-desc" rows="2" placeholder="Why this habit matters or how you will do it…"></textarea>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="habit-category">Category</label>
+            <select id="habit-category">
+              <option value="Health">Health</option>
+              <option value="Fitness">Fitness</option>
+              <option value="Mindfulness">Mindfulness</option>
+              <option value="Learning">Learning</option>
+              <option value="Productivity" selected>Productivity</option>
+              <option value="Finance">Finance</option>
+              <option value="Personal">Personal</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="habit-frequency">Frequency</label>
+            <select id="habit-frequency">
+              <option value="daily" selected>Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="habit-start-date">Start date</label>
+            <input type="date" id="habit-start-date" required />
+          </div>
+          <div class="field">
+            <label for="habit-target-date">Target date (optional)</label>
+            <input type="date" id="habit-target-date" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Color tag</label>
+          <div class="color-swatches" id="color-swatches">
+            <button type="button" class="swatch active" data-color="#0F766E" style="background:#0F766E" aria-label="Emerald"></button>
+            <button type="button" class="swatch" data-color="#0284C7" style="background:#0284C7" aria-label="Ocean Blue"></button>
+            <button type="button" class="swatch" data-color="#059669" style="background:#059669" aria-label="Forest Green"></button>
+            <button type="button" class="swatch" data-color="#D97706" style="background:#D97706" aria-label="Warm Amber"></button>
+            <button type="button" class="swatch" data-color="#BE123C" style="background:#BE123C" aria-label="Rose"></button>
+            <button type="button" class="swatch" data-color="#334155" style="background:#334155" aria-label="Slate"></button>
+          </div>
+        </div>
+        <div class="reminder-box">
+          <div class="toggle-row compact">
+            <div>
+              <strong>Reminder notification</strong>
+              <span>Get alerted when this habit is still pending</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="habit-rem-enabled" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="field hidden" id="habit-rem-time-wrap">
+            <label for="habit-rem-time">Reminder time</label>
+            <input type="time" id="habit-rem-time" value="09:00" />
+          </div>
+        </div>
+        <div id="habit-form-error" class="form-alert error hidden" role="alert"></div>
+        <div class="modal-footer">
+          <button type="button" id="habit-modal-cancel" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="habit-save-btn" class="btn btn-primary">Save Habit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= DELETE CONFIRM MODAL ================= -->
+  <div id="delete-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal-box modal-sm">
+      <div class="modal-head">
+        <h2 id="delete-modal-title">Delete habit?</h2>
+      </div>
+      <p class="modal-body-text">This will permanently remove <strong id="delete-habit-name">this habit</strong> and all of its completion history from MySQL.</p>
+      <div class="modal-footer">
+        <button type="button" id="delete-cancel-btn" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="delete-confirm-btn" class="btn btn-danger">Delete Habit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOAST CONTAINER ================= -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="/vendor/chart.js/chart.umd.min.js"></script>
+  <script src="/js/icons.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/charts.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
